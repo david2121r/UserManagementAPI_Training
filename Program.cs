@@ -265,4 +265,14 @@ app.MapPatch("/users/{id}/unban", (int id) =>
     return Results.Ok();
 });
 
+app.MapGet("/users/search", (string? name) =>
+{
+    if (string.IsNullOrWhiteSpace(name)) {
+        return Results.BadRequest();
+    }
+
+    var foundUsers = user_list.Where(u => u.Name.Contains(name, StringComparison.OrdinalIgnoreCase)).Select(u => new UserSearchResponse{Id = u.Id, Name = u.Name, Email = u.Email, Role = u.Role}).ToList();
+
+    return Results.Ok(foundUsers);
+});
 app.Run();
