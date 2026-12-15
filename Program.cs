@@ -49,7 +49,7 @@ app.MapPost("/users/login", (LoginRequest request) =>
     {
         return Results.Unauthorized();
     }
-
+     
     if (foundUser.isBanned == true) 
     {
         return Results.StatusCode(403);
@@ -67,5 +67,81 @@ app.MapPost("/users/login", (LoginRequest request) =>
 
     return Results.Ok(response_for_user);
 });
+
+app.MapGet("/users", () =>
+{
+    if (user_list == null) {
+        return Results.NotFound();
+    }
+
+    var response = user_list.Select(u => new UserResponse{Id = u.Id, Name = u.Name,Email = u.Email, Role = u.Role, IsBanned = u.isBanned, CreatedAt = u.CreatedAt}).ToList();
+
+    return Results.Ok(response);
+});
+
+app.MapGet("/users/{id}", (int id) =>
+{
+    var foundUser = user_list.FirstOrDefault(u => u.Id == id);
+
+    if (foundUser == null)
+    {
+        return Results.NotFound();
+    }
+
+    return Results.Ok(new UserResponse
+    {
+        Id = foundUser.Id,
+        Name = foundUser.Name,
+        Email = foundUser.Email,
+        Role = foundUser.Role,
+        IsBanned = foundUser.isBanned,
+        CreatedAt = foundUser.CreatedAt
+    });
+});
+
+
+app.MapDelete("/users/{id}", (int id) =>
+{
+    var foundUser = user_list.FirstOrDefault(u => u.Id == id);
+
+    if (foundUser == null)
+    {
+        return Results.NotFound();
+    }
+
+    user_list.Remove(foundUser);
+    return Results.StatusCode(204);
+});
+
+app.MapPatch("/users/{id}/name", (int id, ChangeNameRequest request) =>
+{
+    var foundUser = user_list.FirstOrDefault(u => u.Id == id);
+
+    if (string.IsNullOrWhiteSpace(request.Name))
+    {
+        return Results.BadRequest();
+    }
+
+    if (foundUser == null)
+    {
+        return Results.NotFound();
+    }
+
+    if (request.Name.Length < 3 || request.Name.Length > 24)
+    {
+        return Results.BadRequest();
+    }
+
+    bool exists = user_list.Any(u => u.Name == request.Name && u.Id != id);
+
+    if (exists) {
+        return Results.Conflict();
+    }
+    
+    foundUser.Name = request.Name;
+    return Results.Ok();
+});
+
+
 
 app.Run();
