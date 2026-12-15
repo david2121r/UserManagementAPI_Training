@@ -11,11 +11,16 @@ var app = builder.Build();
 
 app.MapPost("/users/register", (RegisterRequest request) =>
 {
-    bool exists = user_list.Any(u => u.Name == request.Name && u.Email == request.Email);
+    bool exists = user_list.Any(u => u.Name == request.Name || u.Email == request.Email);
 
     if (exists)
     {
         return Results.Conflict();
+    }
+
+    if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.Password)) 
+    { 
+        return Results.BadRequest();
     }
 
     if (request.Name.Length < 3 || request.Name.Length > 24) { 
@@ -79,7 +84,7 @@ app.MapGet("/users", () =>
         return Results.NotFound();
     }
 
-    var response = user_list.Select(u => new UserResponse{Id = u.Id, Name = u.Name,Email = u.Email, Role = u.Role, IsBanned = u.isBanned, CreatedAt = u.CreatedAt}).ToList();
+    var response = user_list.Select(u => new UserResponse{Id = u.Id, Name = u.Name,Email = u.Email, Role = u.Role, IsBanned = u.isBanned, CreatedAt = u.CreatedAt, BannedAt = u.BannedAt}).ToList();
 
     return Results.Ok(response);
 });
@@ -100,7 +105,8 @@ app.MapGet("/users/{id}", (int id) =>
         Email = foundUser.Email,
         Role = foundUser.Role,
         IsBanned = foundUser.isBanned,
-        CreatedAt = foundUser.CreatedAt
+        CreatedAt = foundUser.CreatedAt,
+        BannedAt = foundUser.BannedAt
     });
 });
 
@@ -175,6 +181,11 @@ app.MapPatch("/users/{id}/password", (int id, ChangePasswordRequest request) =>
 {
     var foundUser = user_list.FirstOrDefault(u => u.Id == id);
 
+    if (request.oldPassword == null || request.newPassword == null)
+    {
+        return Results.BadRequest();
+    }
+
     if (foundUser == null)
     {
         return Results.NotFound();
@@ -185,11 +196,9 @@ app.MapPatch("/users/{id}/password", (int id, ChangePasswordRequest request) =>
         return Results.BadRequest();
     }
 
-    request.oldPassword = foundUser.Password;
-
     if (request.oldPassword != foundUser.Password)
     {
-        return Results.BadRequest();
+        return Results.StatusCode(401);
     }
 
     if (request.newPassword == request.oldPassword)
@@ -215,6 +224,44 @@ app.MapPatch("/users/{id}/role", (int id, ChangeRoleRequest request) =>
     }
 
     foundUser.Role = request.role;
+    return Results.Ok();
+});
+
+app.MapPatch("/users/{id}/ban", (int id) =>
+{
+    var foundUser = user_list.FirstOrDefault(u => u.Id == id);
+
+    if (foundUser == null) 
+    { 
+        return Results.NotFound();
+    }
+
+    if(foundUser.isBanned)
+    {
+        return Results.StatusCode(409);
+    }
+
+    foundUser.isBanned = true;
+    foundUser.BannedAt = DateTime.Now;
+    return Results.Ok();
+});
+
+app.MapPatch("/users/{id}/unban", (int id) =>
+{
+    var foundUser = user_list.FirstOrDefault(u => u.Id == id);
+
+    if (foundUser == null)
+    {
+        return Results.NotFound();
+    }
+
+    if (!foundUser.isBanned)
+    {
+        return Results.StatusCode(409);
+    }
+
+    foundUser.isBanned = false;
+    foundUser.BannedAt = null;
     return Results.Ok();
 });
 

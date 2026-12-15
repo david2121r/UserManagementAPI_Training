@@ -10,5 +10,6 @@ namespace UserManagementAPI.DTOs.Responses
         public DateTime CreatedAt { get; set; }
         public bool IsBanned { get; set; }
         public Role Role { get; set; }
+        public DateTime? BannedAt { get; set; }
     }
 }
