@@ -201,4 +201,21 @@ app.MapPatch("/users/{id}/password", (int id, ChangePasswordRequest request) =>
     return Results.Ok();
 });
 
+app.MapPatch("/users/{id}/role", (int id, ChangeRoleRequest request) =>
+{
+    var foundUser = user_list.FirstOrDefault(u => u.Id == id);
+
+    if (foundUser == null)
+    {
+        return Results.NotFound();
+    }
+
+    if (!Enum.IsDefined(request.role)) {
+        return Results.BadRequest();
+    }
+
+    foundUser.Role = request.role;
+    return Results.Ok();
+});
+
 app.Run();
