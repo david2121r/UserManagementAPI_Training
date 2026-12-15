@@ -275,4 +275,26 @@ app.MapGet("/users/search", (string? name) =>
 
     return Results.Ok(foundUsers);
 });
+
+app.MapGet("/users/filters", (Role? role, bool? isBanned) =>
+{
+    if (role.HasValue && !Enum.IsDefined(role.Value)) 
+    {
+        return Results.BadRequest();
+    }
+
+    IEnumerable<User> filteredUsers = user_list;
+
+    if (role.HasValue) { 
+        filteredUsers = filteredUsers.Where(u => u.Role == role.Value);
+    }
+
+    if (isBanned.HasValue) {
+        filteredUsers = filteredUsers.Where(u => u.isBanned == isBanned.Value);
+    }
+
+    var result = filteredUsers.Select(u => new UserResponse { Id = u.Id, Name = u.Name, Email = u.Email, Role = u.Role });
+
+    return Results.Ok(result);
+});
 app.Run();
