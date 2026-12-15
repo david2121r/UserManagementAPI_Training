@@ -297,4 +297,53 @@ app.MapGet("/users/filters", (Role? role, bool? isBanned) =>
 
     return Results.Ok(result);
 });
+
+app.MapGet("/users/sort", (int page = 1, int pagesize = 10, string sortBy = "id", bool descending = false) => 
+{
+    if (page < 1 || pagesize < 1 || pagesize > 100)
+    {
+        return Results.BadRequest();
+    }
+
+    IEnumerable<User> users = user_list;
+
+    switch (sortBy) 
+    {
+        case "id":
+            if (descending)
+                users = users.OrderByDescending(u => u.Id);
+            else
+                users = users.OrderBy(u => u.Id);
+            break;
+        case "name":
+            if (descending)
+                users = users.OrderByDescending(u => u.Name);
+            else
+                users = users.OrderBy(u => u.Name);
+            break;
+        case "createdAt":
+            if (descending)
+                users = users.OrderByDescending(u => u.CreatedAt);
+            else
+                users = users.OrderBy(u => u.CreatedAt);
+            break;
+
+        default:
+            return Results.BadRequest();
+    }
+
+    int totalUsers = user_list.Count;
+    int totalPages = (int)Math.Ceiling((double)totalUsers / pagesize);
+
+    int skip = page > totalPages ? totalUsers : (page - 1) * pagesize;
+
+    users = users.Skip(skip).Take(pagesize);
+
+    var result = users.Select(u => new UserResponse{Id = u.Id,Name = u.Name,Email = u.Email,Role = u.Role,IsBanned = u.isBanned,CreatedAt = u.CreatedAt,BannedAt = u.BannedAt}).ToList();
+
+    return Results.Ok(new PagedUsersResponse { Page = page, PageSize = pagesize, TotalPages = totalPages, TotalUsers = totalUsers, Users = result });
+});
+
+
+
 app.Run();
