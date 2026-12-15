@@ -142,6 +142,28 @@ app.MapPatch("/users/{id}/name", (int id, ChangeNameRequest request) =>
     return Results.Ok();
 });
 
+app.MapPatch("/users/{id}/email", (int id, ChangeEmailRequest request) =>
+{
+    var foundUser = user_list.FirstOrDefault(u => u.Id == id);
 
+    if (foundUser == null)
+    {
+        return Results.NotFound();
+    }
+
+    if (string.IsNullOrWhiteSpace(request.Email) || !request.Email.Contains('@') || !request.Email.Contains('.') || request.Email.Contains(' '))
+    {
+        return Results.BadRequest();
+    }
+
+    bool exists = user_list.Any(u => u.Email == request.Email && u.Id != id);
+    if (exists)
+    {
+        return Results.Conflict();
+    }
+
+    foundUser.Email = request.Email;
+    return Results.Ok();
+});
 
 app.Run();
