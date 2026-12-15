@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using UserManagementAPI.DTOs.Requests;
 using UserManagementAPI.DTOs.Responses;
 using UserManagementAPI.Enums;
@@ -42,7 +41,7 @@ app.MapPost("/users/register", (RegisterRequest request) =>
         Name = request.Name,
         Email = request.Email,
         Password = request.Password,
-        CreatedAt = DateTime.Now,
+        CreatedAt = DateTime.UtcNow,
         isBanned = false,
         Role = Role.User
     };
@@ -242,7 +241,7 @@ app.MapPatch("/users/{id}/ban", (int id) =>
     }
 
     foundUser.isBanned = true;
-    foundUser.BannedAt = DateTime.Now;
+    foundUser.BannedAt = DateTime.UtcNow;
     return Results.Ok();
 });
 
@@ -344,6 +343,28 @@ app.MapGet("/users/sort", (int page = 1, int pagesize = 10, string sortBy = "id"
     return Results.Ok(new PagedUsersResponse { Page = page, PageSize = pagesize, TotalPages = totalPages, TotalUsers = totalUsers, Users = result });
 });
 
-
+app.MapGet("/users/statistics", () => 
+{
+    int totalUsers = user_list.Count;
+    int BannedUsers = user_list.Count(u => u.isBanned);
+    int UnbannedUsers = user_list.Count(u => !u.isBanned);
+    int Admins = user_list.Count(u => u.Role == Role.Admin);
+    int Moderators = user_list.Count(u => u.Role == Role.Moderator);
+    int Users = user_list.Count(u => u.Role == Role.User);
+    int RegisteredLast24Hours = user_list.Count(u => u.CreatedAt > DateTime.UtcNow.AddHours(-24));
+    int RegisteredLast7Days = user_list.Count(u => u.CreatedAt > DateTime.UtcNow.AddDays(-7));
+    
+    return Results.Ok(new StatisticsResponse
+    {
+        TotalUsers = totalUsers,
+        BannedUsers = BannedUsers,
+        UnbannedUsers = UnbannedUsers,
+        Admins = Admins,
+        Moderators = Moderators,
+        Users = Users,
+        RegisteredLast24Hours = RegisteredLast24Hours,
+        RegisteredLast7Days = RegisteredLast7Days
+    });
+});
 
 app.Run();
