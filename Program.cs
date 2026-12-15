@@ -22,6 +22,11 @@ app.MapPost("/users/register", (RegisterRequest request) =>
         return Results.BadRequest();
     }
 
+    if (request.Password.Length < 8)
+    {
+        return Results.BadRequest();
+    }
+
     if (string.IsNullOrWhiteSpace(request.Email) || !request.Email.Contains('@') || !request.Email.Contains('.') || request.Email.Contains(' ')) { 
         return Results.BadRequest();
     }
@@ -163,6 +168,36 @@ app.MapPatch("/users/{id}/email", (int id, ChangeEmailRequest request) =>
     }
 
     foundUser.Email = request.Email;
+    return Results.Ok();
+});
+
+app.MapPatch("/users/{id}/password", (int id, ChangePasswordRequest request) =>
+{
+    var foundUser = user_list.FirstOrDefault(u => u.Id == id);
+
+    if (foundUser == null)
+    {
+        return Results.NotFound();
+    }
+
+    if (request.newPassword.Length < 8)
+    {
+        return Results.BadRequest();
+    }
+
+    request.oldPassword = foundUser.Password;
+
+    if (request.oldPassword != foundUser.Password)
+    {
+        return Results.BadRequest();
+    }
+
+    if (request.newPassword == request.oldPassword)
+    {
+        return Results.BadRequest();
+    }
+
+    foundUser.Password = request.newPassword;
     return Results.Ok();
 });
 
