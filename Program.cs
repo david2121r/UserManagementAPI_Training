@@ -215,9 +215,11 @@ app.MapPatch("/users/{id}/password", (int id, ChangePasswordRequest request) =>
         return Results.BadRequest();
     }
 
-    if (request.oldPassword != foundUser.Password)
+    var result = passwordHasher.VerifyHashedPassword(foundUser, foundUser.PasswordHash, request.oldPassword);
+
+    if (result == PasswordVerificationResult.Failed)
     {
-        return Results.StatusCode(401);
+        return Results.Unauthorized();
     }
 
     if (request.newPassword == request.oldPassword)
@@ -225,7 +227,7 @@ app.MapPatch("/users/{id}/password", (int id, ChangePasswordRequest request) =>
         return Results.BadRequest();
     }
 
-    foundUser.Password = request.newPassword;
+    foundUser.PasswordHash = passwordHasher.HashPassword(foundUser, request.newPassword);
     return Results.Ok();
 });
 
