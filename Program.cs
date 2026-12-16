@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using UserManagementAPI.DTOs.Requests;
 using UserManagementAPI.DTOs.Responses;
 using UserManagementAPI.Enums;
@@ -7,6 +8,7 @@ List<User> user_list = new List<User>();
 int nextId = 1;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
+var passwordHasher = new PasswordHasher<User>();
 
 app.MapPost("/users/register", (RegisterRequest request) =>
 {
@@ -40,12 +42,13 @@ app.MapPost("/users/register", (RegisterRequest request) =>
         Id = nextId++,
         Name = request.Name,
         Email = request.Email,
-        Password = request.Password,
         CreatedAt = DateTime.UtcNow,
         isBanned = false,
         Role = Role.User
     };
 
+    newuser.PasswordHash = passwordHasher.HashPassword(newuser, request.Password);
+     
     user_list.Add(newuser);
     return Results.Created();
 });
@@ -350,7 +353,7 @@ app.MapGet("/users/statistics", () =>
     int UnbannedUsers = user_list.Count(u => !u.isBanned);
     int Admins = user_list.Count(u => u.Role == Role.Admin);
     int Moderators = user_list.Count(u => u.Role == Role.Moderator);
-    int Users = user_list.Count(u => u.Role == Role.User);
+    int Users = user_list.Count(u => u.Role == Role.User); 
     int RegisteredLast24Hours = user_list.Count(u => u.CreatedAt > DateTime.UtcNow.AddHours(-24));
     int RegisteredLast7Days = user_list.Count(u => u.CreatedAt > DateTime.UtcNow.AddDays(-7));
     
