@@ -10,6 +10,21 @@ var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 var passwordHasher = new PasswordHasher<User>();
 
+bool isValidPassord(string? password) 
+{
+    if (string.IsNullOrWhiteSpace(password)) 
+    {
+        return false;
+    }
+
+    if (password.Length < 8 || password.Length > 128)
+    {
+        return false;
+    }
+
+    return true;
+}
+
 app.MapPost("/users/register", (RegisterRequest request) =>
 {
     bool exists = user_list.Any(u => u.Name == request.Name || u.Email == request.Email);
@@ -19,7 +34,7 @@ app.MapPost("/users/register", (RegisterRequest request) =>
         return Results.Conflict();
     }
 
-    if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.Password)) 
+    if (string.IsNullOrWhiteSpace(request.Name)) 
     { 
         return Results.BadRequest();
     }
@@ -28,7 +43,7 @@ app.MapPost("/users/register", (RegisterRequest request) =>
         return Results.BadRequest();
     }
 
-    if (request.Password.Length < 8)
+    if (!isValidPassord(request.Password)) 
     {
         return Results.BadRequest();
     }
@@ -200,17 +215,17 @@ app.MapPatch("/users/{id}/password", (int id, ChangePasswordRequest request) =>
 {
     var foundUser = user_list.FirstOrDefault(u => u.Id == id);
 
-    if (request.oldPassword == null || request.newPassword == null)
-    {
-        return Results.BadRequest();
-    }
-
     if (foundUser == null)
     {
         return Results.NotFound();
     }
 
-    if (request.newPassword.Length < 8)
+    if (!isValidPassord(request.newPassword))
+    {
+        return Results.BadRequest();
+    }
+
+    if (!isValidPassord(request.oldPassword))
     {
         return Results.BadRequest();
     }
