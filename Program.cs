@@ -48,20 +48,32 @@ app.MapPost("/users/register", (RegisterRequest request) =>
     };
 
     newuser.PasswordHash = passwordHasher.HashPassword(newuser, request.Password);
-     
+
     user_list.Add(newuser);
     return Results.Created();
 });
 
 app.MapPost("/users/login", (LoginRequest request) =>
 {
-    var foundUser = user_list.FirstOrDefault(u => u.Name == request.Name && u.Password == request.Password);
+    if(string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.Password))
+    {
+        return Results.BadRequest();
+    }
+
+    var foundUser = user_list.FirstOrDefault(u => u.Name == request.Name);
 
     if (foundUser == null)
     {
         return Results.Unauthorized();
     }
-     
+
+    var result = passwordHasher.VerifyHashedPassword(foundUser, foundUser.PasswordHash, request.Password);
+
+    if (result == PasswordVerificationResult.Failed)
+    {
+        return Results.Unauthorized();
+    }
+
     if (foundUser.isBanned == true) 
     {
         return Results.StatusCode(403);
