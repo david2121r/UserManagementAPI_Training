@@ -79,6 +79,11 @@ app.MapPost("/users/login", (LoginRequest request) =>
         return Results.StatusCode(403);
     }
 
+    if(result == PasswordVerificationResult.SuccessRehashNeeded)
+    {
+        foundUser.PasswordHash = passwordHasher.HashPassword(foundUser, request.Password);
+    }
+
     UserResponse response_for_user = new UserResponse
     {
         Id = foundUser.Id,
