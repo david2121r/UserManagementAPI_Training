@@ -1,17 +1,20 @@
 ﻿using UserManagementAPI.Models;
+using UserManagementAPI.Storage;
 
 namespace UserManagementAPI.Services
 {
     public class UserService
     {
-        public User? GetById(List<User> users, int id)
+        private readonly UserStore _store;
+
+        public UserService(UserStore store)
         {
-            return users.FirstOrDefault(u => u.Id == id);
+            _store = store;
         }
 
         public int GetCount(List<User> users)
         {
-            return users.Count;
+            return _store.Users.Count;
         }
     }
 }

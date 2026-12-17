@@ -4,13 +4,17 @@ using UserManagementAPI.DTOs.Responses;
 using UserManagementAPI.Enums;
 using UserManagementAPI.Models;
 using UserManagementAPI.Services;
+using UserManagementAPI.Storage;
 
 List<User> user_list = new List<User>();
 int nextId = 1;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 var passwordHasher = new PasswordHasher<User>();
-UserService service = new UserService();
+
+UserStore store = new UserStore();
+AuthService authService = new AuthService(store);
+UserService userService = new UserService(store);
 
 bool isValidPassord(string? password) 
 {
@@ -127,7 +131,7 @@ app.MapGet("/users", () =>
 
 app.MapGet("/users/count", () =>
 {
-    int count = service.GetCount(user_list);
+    int count = userService.GetCount(user_list);
     return Results.Ok(count);
 });
 
