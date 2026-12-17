@@ -9,5 +9,10 @@
         public bool IsValidPassword(string? password) { 
             return !string.IsNullOrWhiteSpace(password) && password.Length >= 8 && password.Length <= 128;
         }
+
+        public bool IsValidEmail(string? email)
+        {
+            return !string.IsNullOrWhiteSpace(email) && email.Contains("@") && email.Contains(".");
+        }
     }
 }
