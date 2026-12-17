@@ -4,6 +4,51 @@ namespace UserManagementAPI.Storage
 {
     public class UserStore
     {
-        public List<User> Users { get; } = new();
+        private readonly List<User> _users = new();
+        private readonly object _lock = new();
+
+        private int _nextId = 1;
+
+        public bool TryAdd(User user) {
+            lock (_lock) {
+                bool exists = _users.Any(u => u.Id == user.Id || u.Email == user.Email);
+
+                if (exists)
+                {
+                    return false;
+                }
+
+                user.Id = _nextId++;
+                _users.Add(user);
+
+                return true;
+            }
+        }
+
+        public User? FindById(int id)
+        {
+            lock (_lock)
+            {
+                return _users.FirstOrDefault(u => u.Id == id);
+            }
+        }
+
+        public User? FindByName(string name) {
+            lock (_lock) { 
+                return _users.FirstOrDefault(u => u.Name == name);
+            }
+        }
+
+        public IReadOnlyList<User> GetAll() { 
+            lock (_lock) { 
+                return _users.ToList();
+            }
+        }
+
+        public bool Remove(User user) {
+            lock (_lock) {
+                return _users.Remove(user);
+            }
+        }
     }
 }
