@@ -3,12 +3,14 @@ using UserManagementAPI.DTOs.Requests;
 using UserManagementAPI.DTOs.Responses;
 using UserManagementAPI.Enums;
 using UserManagementAPI.Models;
+using UserManagementAPI.Services;
 
 List<User> user_list = new List<User>();
 int nextId = 1;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 var passwordHasher = new PasswordHasher<User>();
+UserService service = new UserService();
 
 bool isValidPassord(string? password) 
 {
@@ -121,6 +123,12 @@ app.MapGet("/users", () =>
     var response = user_list.Select(u => new UserResponse{Id = u.Id, Name = u.Name,Email = u.Email, Role = u.Role, IsBanned = u.isBanned, CreatedAt = u.CreatedAt, BannedAt = u.BannedAt}).ToList();
 
     return Results.Ok(response);
+});
+
+app.MapGet("/users/count", () =>
+{
+    int count = service.GetCount(user_list);
+    return Results.Ok(count);
 });
 
 app.MapGet("/users/{id}", (int id) =>
