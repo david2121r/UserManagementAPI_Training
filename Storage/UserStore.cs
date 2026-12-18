@@ -6,7 +6,7 @@ namespace UserManagementAPI.Storage
     {
         private readonly List<User> _users = new();
         private readonly object _lock = new();
-
+        internal readonly object users;
         private int _nextId = 1;
 
         public bool TryAdd(User user) {
