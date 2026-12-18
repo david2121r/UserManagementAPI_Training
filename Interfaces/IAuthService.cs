@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity.Data;
+﻿using UserManagementAPI.DTOs.Requests;
 using UserManagementAPI.DTOs.Responses;
 using UserManagementAPI.Results;
 

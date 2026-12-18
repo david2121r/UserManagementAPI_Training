@@ -1,19 +1,51 @@
-﻿using UserManagementAPI.Models;
+﻿using Microsoft.AspNetCore.Identity;
+using UserManagementAPI.DTOs.Requests;
+using UserManagementAPI.DTOs.Responses;
+using UserManagementAPI.Enums;
+using UserManagementAPI.Interfaces;
+using UserManagementAPI.Mappings;
+using UserManagementAPI.Models;
+using UserManagementAPI.Results;
 using UserManagementAPI.Storage;
+using UserManagementAPI.Validators;
 
 namespace UserManagementAPI.Services
 {
-    public class AuthService
+    public class AuthService : IAuthService
     {
         private readonly UserStore _store;
+        private readonly UserValidator _validator;
+        private readonly IPasswordHasher<User> _passwordHasher;
 
-        public AuthService(UserStore store) { 
+        public AuthService(UserStore store, UserValidator validator, IPasswordHasher<User> passwordHasher) {
             _store = store;
+            _validator = validator;
+            _passwordHasher = passwordHasher;
         }
 
-        public void register(User user)
-        {
-            _store.Users.Add(user);
+        public ServiceResult<UserResponse> Register(RegisterRequest request) {
+            if (!_validator.IsValidName(request.Name)) {
+                return new ServiceResult<UserResponse>(ServiceStatus.InvalidData, error: "Invalid username", data: null);
+            }
+
+            if (!_validator.IsValidEmail(request.Email)) {
+                return new ServiceResult<UserResponse>(ServiceStatus.InvalidData, error: "Invalid email", data: null);
+            }
+
+            if (!_validator.IsValidPassword(request.Password))
+            {
+                return new ServiceResult<UserResponse>(ServiceStatus.InvalidData, error: "Invalid password", data: null);
+            }
+
+            User newUser = new User { Name = request.Name, Email = request.Email, CreatedAt = DateTime.UtcNow, isBanned = false, BannedAt = null, Role = Role.User };
+
+            newUser.PasswordHash = _passwordHasher.HashPassword(newUser, request.Password);
+
+            if (!_store.TryAdd(newUser)) {
+                return new ServiceResult<UserResponse>(ServiceStatus.Conflict, error: "Username or email already exists", data: null);
+            }
+
+            return new ServiceResult<UserResponse>(ServiceStatus.Success, UserMapper.ToResponse(newUser));
         }
     }
 }

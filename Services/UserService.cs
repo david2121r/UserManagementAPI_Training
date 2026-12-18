@@ -11,10 +11,5 @@ namespace UserManagementAPI.Services
         {
             _store = store;
         }
-
-        public int GetCount(List<User> users)
-        {
-            return _store.Users.Count;
-        }
     }
 }
