@@ -17,6 +17,5 @@ namespace UserManagementAPI.Mappings
                 Role = user.Role
             };
         }
-        }
     }
 }
