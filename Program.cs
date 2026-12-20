@@ -24,4 +24,6 @@ var usersGroup = app.MapGroup("/users");
 usersGroup.MapAuthEndpoints();
 
 
+
+
 app.Run();

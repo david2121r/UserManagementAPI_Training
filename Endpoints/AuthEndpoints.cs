@@ -25,6 +25,24 @@ namespace UserManagementAPI.Endpoints
                     _ => HttpResults.StatusCode(500)
                 };
             });
+
+            group.MapPost("/login", (LoginRequest request, IAuthService authService) =>
+            {
+                var result = authService.Login(request);
+
+                return result.Status switch
+                {
+                    ServiceStatus.Success => HttpResults.Ok(result.Data),
+
+                    ServiceStatus.InvalidData => HttpResults.BadRequest(new { error = result.Error }),
+
+                    ServiceStatus.Unauthorized => HttpResults.Unauthorized(),
+
+                    ServiceStatus.Forbidden => HttpResults.StatusCode(403),
+
+                    _ => HttpResults.StatusCode(500)
+                };
+            });
         }
     }
 }
