@@ -11,7 +11,7 @@ namespace UserManagementAPI.Storage
 
         public bool TryAdd(User user) {
             lock (_lock) {
-                bool exists = _users.Any(u => u.Id == user.Id || u.Email == user.Email);
+                bool exists = _users.Any(u => u.Name == user.Name || u.Email == user.Email);
 
                 if (exists)
                 {

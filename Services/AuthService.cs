@@ -56,8 +56,8 @@ namespace UserManagementAPI.Services
             var user = _store.FindByName(request.Name);
 
             if (user == null)
-            { 
-                return new ServiceResult<UserResponse>(ServiceStatus.Unauthorized, null, "Invalid credentials")
+            {
+                return new ServiceResult<UserResponse>(ServiceStatus.Unauthorized, null, "Invalid credentials");
             }
 
             var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
