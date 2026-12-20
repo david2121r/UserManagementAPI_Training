@@ -7,5 +7,6 @@ namespace UserManagementAPI.Interfaces
     public interface IAuthService
     {
         ServiceResult<UserResponse> Register(RegisterRequest request);
+        ServiceResult<UserResponse> Login(LoginRequest request);
     }
 }

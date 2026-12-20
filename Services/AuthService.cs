@@ -47,5 +47,34 @@ namespace UserManagementAPI.Services
 
             return new ServiceResult<UserResponse>(ServiceStatus.Success, UserMapper.ToResponse(newUser));
         }
+
+        public ServiceResult<UserResponse> Login(LoginRequest request) {
+            if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.Password)) {
+                return new ServiceResult<UserResponse>(ServiceStatus.InvalidData, null, "Invalid data");
+            }
+
+            var user = _store.FindByName(request.Name);
+
+            if (user == null)
+            { 
+                return new ServiceResult<UserResponse>(ServiceStatus.Unauthorized, null, "Invalid credentials")
+            }
+
+            var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
+
+            if (result == PasswordVerificationResult.Failed) {
+                return new ServiceResult<UserResponse>(ServiceStatus.Unauthorized, null, "Invalid credentials");
+            }
+
+            if (user.isBanned) {
+                return new ServiceResult<UserResponse>(ServiceStatus.Forbidden, null, "Account banned");
+            }
+
+            if (result == PasswordVerificationResult.SuccessRehashNeeded) {
+                user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
+            }
+
+            return new ServiceResult<UserResponse>(ServiceStatus.Success, UserMapper.ToResponse(user));
+        }
     }
 }
