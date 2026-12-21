@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using UserManagementAPI.Enums;
 using UserManagementAPI.Interfaces;
 using UserManagementAPI.Services;
 using UserManagementAPI.Storage;
@@ -13,7 +14,11 @@ namespace UserManagementAPI.Endpoints
             {
                 var result = Service.GetAllUsers();
 
-                return HttpResults.Ok(result.Data);
+                return result.Status switch
+                {
+                    ServiceStatus.Success => HttpResults.Ok(result.Data),
+                    _ => HttpResults.StatusCode(500)
+                };
             });
         }
     }
