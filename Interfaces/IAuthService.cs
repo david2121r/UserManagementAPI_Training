@@ -8,6 +8,5 @@ namespace UserManagementAPI.Interfaces
     {
         ServiceResult<UserResponse> Register(RegisterRequest request);
         ServiceResult<UserResponse> Login(LoginRequest request);
-        List<UserResponse> GetAll();
     }
 }
