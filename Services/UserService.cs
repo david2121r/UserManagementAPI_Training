@@ -1,5 +1,6 @@
 ﻿using UserManagementAPI.DTOs.Responses;
 using UserManagementAPI.Enums;
+using UserManagementAPI.Interfaces;
 using UserManagementAPI.Mappings;
 using UserManagementAPI.Models;
 using UserManagementAPI.Results;
@@ -7,7 +8,7 @@ using UserManagementAPI.Storage;
 
 namespace UserManagementAPI.Services
 {
-    public class UserService
+    public class UserService : IUserService
     {
         private readonly UserStore _store;
 

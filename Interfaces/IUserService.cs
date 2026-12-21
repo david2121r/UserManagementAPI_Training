@@ -1,9 +1,10 @@
 ﻿using UserManagementAPI.DTOs.Responses;
+using UserManagementAPI.Results;
 
 namespace UserManagementAPI.Interfaces
 {
     public interface IUserService
     {
-        List<UserResponse> GetAll();
+        ServiceResult<List<UserResponse>> GetAllUsers();
     }
 }
