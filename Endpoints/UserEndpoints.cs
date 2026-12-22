@@ -31,6 +31,19 @@ namespace UserManagementAPI.Endpoints
                     _ => HttpResults.StatusCode(500)
                 };
             });
+
+            group.MapGet("/{name}", (string name, IUserService Service) =>
+            {
+                var result = Service.GetByName(name);
+
+                return result.Status switch
+                {
+                    ServiceStatus.Success => HttpResults.Ok(result.Data),
+                    ServiceStatus.NotFound => HttpResults.NotFound(new { error = result.Error }),
+                    ServiceStatus.InvalidData => HttpResults.BadRequest(new { error = result.Error }),
+                    _ => HttpResults.StatusCode(500)
+                };
+            });
         }
     }
 }

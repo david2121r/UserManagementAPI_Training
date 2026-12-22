@@ -44,7 +44,9 @@ namespace UserManagementAPI.Services
 
             if (user == null) {
                 return new ServiceResult<UserResponse>(ServiceStatus.NotFound, error: "user dont found", data: null);
-            } 
+            }
+
+            return new ServiceResult<UserResponse>(ServiceStatus.Success, UserMapper.ToResponse(user));
         }
     }
 }
