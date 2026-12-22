@@ -43,6 +43,24 @@ namespace UserManagementAPI.Endpoints
                     _ => HttpResults.StatusCode(500)
                 };
             });
+
+            group.MapPatch("/{id}/password", (int id, IAuthService authService, ChangePasswordRequest request) =>
+            {
+                var result = authService.ChangePassword(id, request);
+
+                return result.Status switch
+                {
+                    ServiceStatus.Success => HttpResults.Ok(),
+
+                    ServiceStatus.InvalidData => HttpResults.BadRequest(),
+
+                    ServiceStatus.Unauthorized => HttpResults.Unauthorized(),
+
+                    ServiceStatus.Forbidden => HttpResults.StatusCode(403),
+
+                    _ => HttpResults.StatusCode(500)
+                };
+            });
         }
     }
 }
