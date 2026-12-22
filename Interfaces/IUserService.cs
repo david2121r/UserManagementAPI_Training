@@ -6,5 +6,7 @@ namespace UserManagementAPI.Interfaces
     public interface IUserService
     {
         ServiceResult<List<UserResponse>> GetAllUsers();
+        ServiceResult<UserResponse> GetById(int id);
+        ServiceResult<UserResponse> GetByName(string name);
     }
 }

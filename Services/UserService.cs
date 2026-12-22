@@ -24,5 +24,27 @@ namespace UserManagementAPI.Services
 
             return new ServiceResult<List<UserResponse>> (ServiceStatus.Success, responseList);
         }
+
+        public ServiceResult<UserResponse> GetById(int id) {
+            var user = _store.FindById(id);
+
+            if (user == null) {
+                return new ServiceResult<UserResponse>(ServiceStatus.NotFound, error: "user dont found", data: null);
+            }
+
+            return new ServiceResult<UserResponse>(ServiceStatus.Success, UserMapper.ToResponse(user));
+        }
+
+        public ServiceResult<UserResponse> GetByName(string name) {
+            if (string.IsNullOrWhiteSpace(name) == true) {
+                return new ServiceResult<UserResponse>(ServiceStatus.InvalidData, error: "Invalid name", data: null);
+            }
+
+            var user = _store.FindByName(name);
+
+            if (user == null) {
+                return new ServiceResult<UserResponse>(ServiceStatus.NotFound, error: "user dont found", data: null);
+            } 
+        }
     }
 }
