@@ -48,5 +48,17 @@ namespace UserManagementAPI.Services
 
             return new ServiceResult<UserResponse>(ServiceStatus.Success, UserMapper.ToResponse(user));
         }
+
+        public ServiceStatus Delete(int id) {
+            var user = _store.FindById(id);
+
+            if (user == null)
+            {
+                return ServiceStatus.NotFound;
+            }
+
+            _store.Remove(user);
+            return ServiceStatus.Success;
+        }
     }
 }
