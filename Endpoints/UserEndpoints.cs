@@ -49,7 +49,7 @@ namespace UserManagementAPI.Endpoints
             {
                 var result = Service.Delete(id);
 
-                return result.Status switch
+                return result switch
                 {
                     ServiceStatus.Success => HttpResults.StatusCode(204),
                     ServiceStatus.NotFound => HttpResults.NotFound(),
