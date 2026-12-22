@@ -76,5 +76,42 @@ namespace UserManagementAPI.Services
 
             return new ServiceResult<UserResponse>(ServiceStatus.Success, UserMapper.ToResponse(user));
         }
+
+        public ServiceStatus ChangePassword(int id, ChangePasswordRequest request) {
+            var user = _store.FindById(id);
+
+            if (user == null) {
+                return ServiceStatus.NotFound;
+            }
+
+            if (string.IsNullOrWhiteSpace(request.oldPassword) || string.IsNullOrWhiteSpace(request.newPassword)) {
+                return ServiceStatus.InvalidData;
+            }
+
+            if (!_validator.IsValidPassword(request.newPassword))
+            {
+                return ServiceStatus.InvalidData;
+            }
+
+            var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.oldPassword);
+
+            if (result == PasswordVerificationResult.Failed)
+            {
+                return ServiceStatus.Unauthorized;
+            }
+
+            if (request.oldPassword == request.newPassword) {
+                return ServiceStatus.InvalidData;
+            }
+
+            if (user.isBanned)
+            {
+                return ServiceStatus.Forbidden;
+            }
+
+            user.PasswordHash = _passwordHasher.HashPassword(user, request.newPassword);
+
+            return ServiceStatus.Success;
+        }
     }
 }
